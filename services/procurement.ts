@@ -15,6 +15,7 @@ import {
   budgetInput,
   type ResourceName,
 } from "@/lib/validation";
+import { budgetHealth, invoiceMatchStatus } from "@/lib/policies";
 import { createAudit } from "./records";
 export class DomainError extends Error {
   constructor(
@@ -132,10 +133,15 @@ export async function createResource(resource: ResourceName, body: unknown) {
     const payload = data as ReturnType<typeof invoiceInput.parse>;
     const supplier = await Supplier.findById(payload.supplierId);
     if (!supplier) throw new DomainError("Choose an existing supplier.");
+    const purchaseOrder =
+      payload.poNumber === "—"
+        ? null
+        : await PurchaseOrder.findOne({ poNumber: payload.poNumber });
     const record = await Invoice.create({
       _id: id("inv"),
       ...payload,
       supplierName: supplier.name,
+      matchStatus: invoiceMatchStatus(payload.amount, purchaseOrder?.amount),
     });
     await createAudit(
       "invoice",
@@ -147,7 +153,9 @@ export async function createResource(resource: ResourceName, body: unknown) {
     return record.toObject();
   }
   if (resource === "budgets") {
-    const record = await Budget.create({ _id: id("bud"), ...data });
+    const payload = data as ReturnType<typeof budgetInput.parse>;
+    payload.status = budgetHealth(payload.allocated, payload.committed);
+    const record = await Budget.create({ _id: id("bud"), ...payload });
     await createAudit(
       "budget",
       String(record._id),
@@ -248,16 +256,14 @@ async function recordRequisitionAction(
         409,
       );
     }
-    const ratio =
-      reservedBudget.allocated === 0
-        ? 1
-        : reservedBudget.committed / reservedBudget.allocated;
     await Budget.updateOne(
       { _id: budget._id },
       {
         $set: {
-          status:
-            ratio > 1 ? "Over budget" : ratio >= 0.8 ? "Watch" : "On track",
+          status: budgetHealth(
+            reservedBudget.allocated,
+            reservedBudget.committed,
+          ),
         },
       },
     );
@@ -407,11 +413,7 @@ async function patchInvoice(
   else if (action.action === "hold") invoice.status = "On hold";
   else if (action.action === "match") {
     const po = await PurchaseOrder.findOne({ poNumber: invoice.poNumber });
-    invoice.matchStatus = !po
-      ? "Unmatched"
-      : Math.abs(po.amount - invoice.amount) < 0.01
-        ? "Matched"
-        : "Variance";
+    invoice.matchStatus = invoiceMatchStatus(invoice.amount, po?.amount);
   } else if (action.action === "update-status") {
     const next = action.status;
     if (
@@ -538,6 +540,12 @@ export async function patchResource(
   }
   if (resource === "budgets") {
     const data = budgetInput.partial().parse(body);
+    const current = await Budget.findById(recordId);
+    if (!current) throw new DomainError("Budget not found.", 404);
+    data.status = budgetHealth(
+      data.allocated ?? current.allocated,
+      data.committed ?? current.committed,
+    );
     const updated = await Budget.findByIdAndUpdate(
       recordId,
       { $set: data },

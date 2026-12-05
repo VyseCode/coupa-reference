@@ -1136,15 +1136,14 @@ export default function ProcurementWorkspace() {
                     </thead>
                     <tbody>
                       {requestRows.map((item) => (
-                        <tr
-                          key={item._id}
-                          onClick={() => setSelectedRequestId(item._id)}
-                          className="click-row"
-                        >
+                        <tr key={item._id}>
                           <td>
-                            <strong className="request-title">
+                            <button
+                              className="link-button"
+                              onClick={() => setSelectedRequestId(item._id)}
+                            >
                               {item.title}
-                            </strong>
+                            </button>
                             <small className="request-id">
                               {item.requestNumber}
                             </small>
