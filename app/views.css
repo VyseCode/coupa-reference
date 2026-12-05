@@ -1,0 +1,57 @@
+.view-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -5px 0 12px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #e4e8ea;
+  border-radius: 6px;
+}
+.view-toolbar .search-box {
+  flex: 1;
+  max-width: 320px;
+}
+.status-filter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #7a858d;
+  font-size: 9px;
+}
+.status-filter select {
+  height: 28px;
+  max-width: 180px;
+  border: 1px solid #e0e4e6;
+  border-radius: 4px;
+  background: #fff;
+  color: #5a6670;
+  padding: 0 7px;
+  font-size: 9px;
+  outline: 0;
+}
+.status-filter select:focus {
+  border-color: #c84a50;
+}
+.view-toolbar > .button {
+  margin-left: auto;
+}
+@media (max-width: 580px) {
+  .view-toolbar {
+    flex-wrap: wrap;
+    padding: 7px;
+  }
+  .view-toolbar .search-box {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .status-filter {
+    flex: 1;
+  }
+  .status-filter select {
+    flex: 1;
+  }
+  .view-toolbar > .button {
+    margin-left: auto;
+  }
+}
