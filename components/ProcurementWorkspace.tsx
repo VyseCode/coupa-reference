@@ -1799,10 +1799,13 @@ export default function ProcurementWorkspace() {
                         <button
                           className="link-button subdued-link"
                           onClick={() => {
-                            setEditId(item._id);
-                            openForm("invoice-owner", {
-                              owner: item.assignedTo,
-                            });
+                            openForm(
+                              "invoice-owner",
+                              {
+                                owner: item.assignedTo,
+                              },
+                              item._id,
+                            );
                           }}
                         >
                           {item.assignedTo}
@@ -1957,8 +1960,11 @@ export default function ProcurementWorkspace() {
                             <button
                               className="button button-secondary button-compact"
                               onClick={() => {
-                                setEditId(item._id);
-                                openForm("budget-owner", { owner: item.owner });
+                                openForm(
+                                  "budget-owner",
+                                  { owner: item.owner },
+                                  item._id,
+                                );
                               }}
                             >
                               Assign
@@ -3414,10 +3420,13 @@ export default function ProcurementWorkspace() {
                   <button
                     className="button button-secondary"
                     onClick={() => {
-                      setEditId(selectedInvoice._id);
-                      openForm("invoice-owner", {
-                        owner: selectedInvoice.assignedTo,
-                      });
+                      openForm(
+                        "invoice-owner",
+                        {
+                          owner: selectedInvoice.assignedTo,
+                        },
+                        selectedInvoice._id,
+                      );
                     }}
                   >
                     Assign reviewer
